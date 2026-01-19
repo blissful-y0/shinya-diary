@@ -5,3 +5,9 @@ export {
   parseCode,
   isValidCode,
 } from './code-generator'
+export {
+  formatRelativeTime,
+  formatDate,
+  getTodayString,
+  isSameDay,
+} from './date'
