@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabase, getCurrentUser, getCurrentProfile } from '@/lib/api/mock-auth'
+import { createCacheHeaders, CACHE_PRESETS } from '@/lib/api/cache-headers'
 
 // Streak 타입 정의
 interface StreakData {
@@ -85,10 +86,13 @@ export async function GET(request: NextRequest) {
       activeGroups: formattedStreaks.filter((s) => s.currentStreak > 0).length,
     }
 
-    return NextResponse.json({
-      data: formattedStreaks,
-      stats: totalStats,
-    })
+    return NextResponse.json(
+      {
+        data: formattedStreaks,
+        stats: totalStats,
+      },
+      { headers: createCacheHeaders(CACHE_PRESETS.STREAKS) }
+    )
   } catch (error) {
     console.error('Streak API 오류:', error)
     return NextResponse.json({ error: '서버 오류가 발생했습니다' }, { status: 500 })

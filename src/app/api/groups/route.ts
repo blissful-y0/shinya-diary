@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { generateCode } from '@/lib/utils'
-import { getSupabase, getCurrentUser, getCurrentProfile, useMockAuth } from '@/lib/api/mock-auth'
+import { getSupabase, getCurrentUser, getCurrentProfile } from '@/lib/api/mock-auth'
+import { createCacheHeaders, CACHE_PRESETS } from '@/lib/api/cache-headers'
 
 // 그룹 생성 스키마
 const createGroupSchema = z.object({
@@ -72,7 +73,10 @@ export async function GET() {
         },
       }))
 
-    return NextResponse.json({ data: groups })
+    return NextResponse.json(
+      { data: groups },
+      { headers: createCacheHeaders(CACHE_PRESETS.USER_DATA) }
+    )
   } catch (error) {
     console.error('그룹 목록 조회 오류:', error)
     return NextResponse.json({ error: '서버 오류가 발생했습니다' }, { status: 500 })

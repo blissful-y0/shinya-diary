@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getSupabase, getCurrentUser, getCurrentProfile } from '@/lib/api/mock-auth'
+import { createCacheHeaders, CACHE_PRESETS } from '@/lib/api/cache-headers'
 
 // 일기 작성 스키마
 const createDiarySchema = z.object({
@@ -121,13 +122,16 @@ export async function GET(request: Request) {
       isMine: (diary.author as Record<string, unknown>)?.id === membership.id,
     }))
 
-    return NextResponse.json({
-      data: formattedDiaries,
-      meta: {
-        canViewOthers,
-        hasWrittenToday: !!myTodayDiary,
+    return NextResponse.json(
+      {
+        data: formattedDiaries,
+        meta: {
+          canViewOthers,
+          hasWrittenToday: !!myTodayDiary,
+        },
       },
-    })
+      { headers: createCacheHeaders(CACHE_PRESETS.DIARIES) }
+    )
   } catch (error) {
     console.error('일기 조회 오류:', error)
     return NextResponse.json({ error: '서버 오류가 발생했습니다' }, { status: 500 })

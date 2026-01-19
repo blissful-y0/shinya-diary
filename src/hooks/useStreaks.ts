@@ -29,6 +29,11 @@ interface StreaksResponse {
   stats: StreakStats
 }
 
+// 캐시 시간 상수 (Streak은 하루 단위로 변경되므로 길게 캐싱)
+const CACHE_TIME = {
+  STREAKS: 5 * 60 * 1000,  // 5분
+}
+
 /**
  * 사용자의 모든 그룹 Streak 조회 훅
  */
@@ -45,6 +50,8 @@ export function useStreaks() {
 
       return json
     },
+    staleTime: CACHE_TIME.STREAKS,
+    gcTime: CACHE_TIME.STREAKS * 2,
   })
 }
 
@@ -65,5 +72,7 @@ export function useGroupStreak(groupId: string | null) {
       return json
     },
     enabled: !!groupId,
+    staleTime: CACHE_TIME.STREAKS,
+    gcTime: CACHE_TIME.STREAKS * 2,
   })
 }
