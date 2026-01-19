@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { z } from 'zod'
+import { getSupabase, getCurrentUser, getCurrentProfile } from '@/lib/api/mock-auth'
 
 // 일기 작성 스키마
 const createDiarySchema = z.object({
@@ -9,31 +8,6 @@ const createDiarySchema = z.object({
   content: z.string().min(1).max(5000),
   imageUrls: z.array(z.string().url()).max(10).optional(),
 })
-
-// Supabase 클라이언트 생성
-async function getSupabase() {
-  const cookieStore = await cookies()
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            )
-          } catch {
-            // 무시
-          }
-        },
-      },
-    }
-  )
-}
 
 /**
  * GET /api/diaries
@@ -50,18 +24,14 @@ export async function GET(request: Request) {
     }
 
     const supabase = await getSupabase()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getCurrentUser()
 
     if (!user) {
       return NextResponse.json({ error: '인증이 필요합니다' }, { status: 401 })
     }
 
     // 프로필 조회
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('user_id', user.id)
-      .single()
+    const profile = await getCurrentProfile(supabase)
 
     if (!profile) {
       return NextResponse.json({ error: '프로필을 찾을 수 없습니다' }, { status: 404 })
@@ -171,7 +141,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const supabase = await getSupabase()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getCurrentUser()
 
     if (!user) {
       return NextResponse.json({ error: '인증이 필요합니다' }, { status: 401 })
@@ -191,11 +161,7 @@ export async function POST(request: Request) {
     const { groupId, content, imageUrls } = result.data
 
     // 프로필 조회
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('user_id', user.id)
-      .single()
+    const profile = await getCurrentProfile(supabase)
 
     if (!profile) {
       return NextResponse.json({ error: '프로필을 찾을 수 없습니다' }, { status: 404 })

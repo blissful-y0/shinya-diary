@@ -11,9 +11,27 @@ const protectedRoutes = ['/groups', '/profile']
  */
 const authRoutes = ['/login']
 
+/**
+ * Mock 인증 사용 여부
+ */
+function useMockAuth(): boolean {
+  return process.env.NEXT_PUBLIC_USE_MOCK_AUTH === 'true'
+}
+
 export async function middleware(request: NextRequest) {
-  const { supabaseResponse, user } = await updateSession(request)
   const { pathname } = request.nextUrl
+
+  // Mock 모드에서는 항상 로그인된 것으로 처리
+  if (useMockAuth()) {
+    // 로그인 페이지 접근 시 그룹 목록으로 리다이렉트
+    const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route))
+    if (isAuthRoute) {
+      return NextResponse.redirect(new URL('/groups', request.url))
+    }
+    return NextResponse.next()
+  }
+
+  const { supabaseResponse, user } = await updateSession(request)
 
   // 보호된 경로 접근 시 로그인 체크
   const isProtectedRoute = protectedRoutes.some((route) =>
