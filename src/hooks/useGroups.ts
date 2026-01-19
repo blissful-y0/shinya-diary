@@ -32,6 +32,12 @@ interface GroupDetail extends Group {
   }[]
 }
 
+// 캐시 시간 상수
+const CACHE_TIME = {
+  GROUPS_LIST: 2 * 60 * 1000,    // 그룹 목록: 2분
+  GROUP_DETAIL: 1 * 60 * 1000,   // 그룹 상세: 1분 (멤버 변경 빈번)
+}
+
 /**
  * 내 그룹 목록 조회 훅
  */
@@ -48,6 +54,8 @@ export function useMyGroups() {
 
       return json.data
     },
+    staleTime: CACHE_TIME.GROUPS_LIST,
+    gcTime: CACHE_TIME.GROUPS_LIST * 2,
   })
 }
 
@@ -68,6 +76,8 @@ export function useGroup(publicId: string | null) {
       return json.data
     },
     enabled: !!publicId,
+    staleTime: CACHE_TIME.GROUP_DETAIL,
+    gcTime: CACHE_TIME.GROUP_DETAIL * 2,
   })
 }
 

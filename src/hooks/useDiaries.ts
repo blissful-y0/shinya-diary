@@ -52,6 +52,12 @@ interface DiariesResponse {
   }
 }
 
+// 캐시 시간 상수
+const CACHE_TIME = {
+  DIARIES_LIST: 30 * 1000,      // 일기 목록: 30초 (실시간성 필요)
+  DIARY_DETAIL: 1 * 60 * 1000,  // 일기 상세: 1분
+}
+
 /**
  * 그룹의 일기 목록 조회 훅
  */
@@ -73,6 +79,9 @@ export function useDiaries(groupId: string | null, date?: string) {
       return json
     },
     enabled: !!groupId,
+    staleTime: CACHE_TIME.DIARIES_LIST,
+    gcTime: CACHE_TIME.DIARIES_LIST * 4,
+    refetchOnWindowFocus: true, // 일기는 창 포커스시 새로고침
   })
 }
 
@@ -93,6 +102,8 @@ export function useDiary(diaryId: string | null) {
       return json.data
     },
     enabled: !!diaryId,
+    staleTime: CACHE_TIME.DIARY_DETAIL,
+    gcTime: CACHE_TIME.DIARY_DETAIL * 2,
   })
 }
 
