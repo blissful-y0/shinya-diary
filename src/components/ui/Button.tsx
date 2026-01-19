@@ -1,77 +1,153 @@
-'use client'
-
-import { forwardRef, type ButtonHTMLAttributes } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from '@/lib/utils'
-
-/**
- * 버튼 스타일 variants
- */
-const buttonVariants = cva(
-  // 기본 스타일
-  'inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-  {
-    variants: {
-      variant: {
-        // 기본 (검정 배경)
-        default: 'bg-black text-white hover:bg-gray-800',
-        // 보조 (흰 배경, 테두리)
-        secondary: 'border border-gray-300 bg-white text-black hover:bg-gray-50',
-        // 고스트 (투명 배경)
-        ghost: 'hover:bg-gray-100',
-        // 링크 스타일
-        link: 'text-black underline-offset-4 hover:underline',
-        // 위험 (삭제 등)
-        destructive: 'bg-red-600 text-white hover:bg-red-700',
-      },
-      size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-9 rounded-md px-3',
-        lg: 'h-11 rounded-md px-8',
-        icon: 'h-10 w-10',
-      },
-      fullWidth: {
-        true: 'w-full',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-      size: 'default',
-    },
-  }
-)
-
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  isLoading?: boolean
-}
-
 /**
  * 버튼 컴포넌트
  */
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, fullWidth, isLoading, children, disabled, ...props }, ref) => {
+'use client'
+
+import { forwardRef, type ButtonHTMLAttributes } from 'react'
+import styled, { css } from 'styled-components'
+import { theme } from '@/styles'
+
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type ButtonSize = 'sm' | 'md' | 'lg'
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  fullWidth?: boolean
+  isLoading?: boolean
+}
+
+const variantStyles = {
+  primary: css`
+    background-color: ${theme.colors.black};
+    color: ${theme.colors.white};
+
+    &:hover:not(:disabled) {
+      background-color: ${theme.colors.gray[800]};
+    }
+  `,
+  secondary: css`
+    background-color: ${theme.colors.white};
+    color: ${theme.colors.black};
+    border: 1px solid ${theme.colors.gray[300]};
+
+    &:hover:not(:disabled) {
+      background-color: ${theme.colors.gray[50]};
+    }
+  `,
+  ghost: css`
+    background-color: transparent;
+    color: ${theme.colors.black};
+
+    &:hover:not(:disabled) {
+      background-color: ${theme.colors.gray[100]};
+    }
+  `,
+  danger: css`
+    background-color: ${theme.colors.error};
+    color: ${theme.colors.white};
+
+    &:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+  `,
+}
+
+const sizeStyles = {
+  sm: css`
+    height: 36px;
+    padding: 0 12px;
+    font-size: ${theme.typography.fontSize.sm};
+  `,
+  md: css`
+    height: 44px;
+    padding: 0 16px;
+    font-size: ${theme.typography.fontSize.base};
+  `,
+  lg: css`
+    height: 52px;
+    padding: 0 24px;
+    font-size: ${theme.typography.fontSize.lg};
+  `,
+}
+
+const StyledButton = styled.button<{
+  $variant: ButtonVariant
+  $size: ButtonSize
+  $fullWidth: boolean
+}>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: ${theme.borderRadius.md};
+  font-weight: ${theme.typography.fontWeight.medium};
+  cursor: pointer;
+  transition: all ${theme.transitions.fast};
+  width: ${(props) => (props.$fullWidth ? '100%' : 'auto')};
+
+  ${(props) => variantStyles[props.$variant]}
+  ${(props) => sizeStyles[props.$size]}
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+`
+
+const Spinner = styled.span`
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+`
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      variant = 'primary',
+      size = 'md',
+      fullWidth = false,
+      isLoading = false,
+      disabled,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     return (
-      <button
-        className={cn(buttonVariants({ variant, size, fullWidth, className }))}
+      <StyledButton
         ref={ref}
+        $variant={variant}
+        $size={size}
+        $fullWidth={fullWidth}
         disabled={disabled || isLoading}
         {...props}
       >
         {isLoading ? (
           <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            <Spinner />
             <span>로딩 중...</span>
           </>
         ) : (
           children
         )}
-      </button>
+      </StyledButton>
     )
   }
 )
 
 Button.displayName = 'Button'
-
-export { Button, buttonVariants }

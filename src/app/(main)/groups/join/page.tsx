@@ -1,20 +1,84 @@
+/**
+ * 그룹 가입 페이지
+ */
 'use client'
 
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Header, PageContainer } from '@/components/common'
-import { Button, Input, Card, CardContent } from '@/components/ui'
+import styled from 'styled-components'
+import { ChevronLeft } from 'lucide-react'
+import { theme } from '@/styles'
+import { Header, HeaderTitle, HeaderLeft, BackButton, Content } from '@/components/layout'
+import { Button, Input, Card, CardContent, Spinner } from '@/components/ui'
 import { useJoinGroup } from '@/hooks/useGroups'
 
-/**
- * 그룹 가입 내부 컴포넌트
- */
+const Form = styled.form``
+
+const FormCard = styled(Card)`
+  margin-bottom: ${theme.spacing[6]};
+`
+
+const FormContent = styled(CardContent)`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing[4]};
+  padding: ${theme.spacing[6]};
+`
+
+const FormGroup = styled.div``
+
+const Label = styled.label`
+  display: block;
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.black};
+  margin-bottom: ${theme.spacing[2]};
+`
+
+const Required = styled.span`
+  color: ${theme.colors.error};
+`
+
+const HelpText = styled.p`
+  font-size: ${theme.typography.fontSize.xs};
+  color: ${theme.colors.gray[500]};
+  margin-top: ${theme.spacing[1]};
+`
+
+const ErrorBox = styled.div`
+  background-color: ${theme.colors.gray[50]};
+  border: 1px solid ${theme.colors.error};
+  border-radius: ${theme.borderRadius.md};
+  padding: ${theme.spacing[3]};
+  margin-bottom: ${theme.spacing[4]};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.error};
+  text-align: center;
+`
+
+const Footer = styled.div`
+  margin-top: ${theme.spacing[8]};
+  text-align: center;
+`
+
+const FooterText = styled.p`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.gray[500]};
+  margin-bottom: ${theme.spacing[2]};
+`
+
+const LoadingWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+`
+
 function JoinGroupContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const joinGroup = useJoinGroup()
 
-  // URL에서 초대 코드 가져오기
   const codeFromUrl = searchParams.get('code') || ''
 
   const [inviteCode, setInviteCode] = useState(codeFromUrl)
@@ -41,7 +105,6 @@ function JoinGroupContent() {
         profileName: profileName.trim(),
       })
 
-      // 그룹 목록으로 이동
       router.push('/groups')
     } catch (err) {
       setError(err instanceof Error ? err.message : '그룹 가입에 실패했습니다')
@@ -50,76 +113,73 @@ function JoinGroupContent() {
 
   return (
     <>
-      <Header title="그룹 참여" showBack backHref="/groups" />
+      <Header>
+        <HeaderLeft>
+          <BackButton onClick={() => router.push('/groups')}>
+            <ChevronLeft size={24} />
+          </BackButton>
+          <HeaderTitle>그룹 참여</HeaderTitle>
+        </HeaderLeft>
+      </Header>
 
-      <PageContainer className="py-6">
-        <form onSubmit={handleSubmit}>
-          <Card className="mb-6">
-            <CardContent className="space-y-4 p-6">
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  초대 코드 <span className="text-red-500">*</span>
-                </label>
+      <Content $hasBottomNav>
+        <Form onSubmit={handleSubmit}>
+          <FormCard>
+            <FormContent>
+              <FormGroup>
+                <Label>
+                  초대 코드 <Required>*</Required>
+                </Label>
                 <Input
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
                   placeholder="8자리 초대 코드 입력"
-                  maxLength={9} // 하이픈 포함
+                  maxLength={9}
                 />
-                <p className="mt-1 text-xs text-gray-500">
-                  그룹 관리자에게 받은 초대 코드를 입력해주세요
-                </p>
-              </div>
+                <HelpText>그룹 관리자에게 받은 초대 코드를 입력해주세요</HelpText>
+              </FormGroup>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  그룹 닉네임 <span className="text-red-500">*</span>
-                </label>
+              <FormGroup>
+                <Label>
+                  그룹 닉네임 <Required>*</Required>
+                </Label>
                 <Input
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
                   placeholder="이 그룹에서 사용할 닉네임"
                   maxLength={50}
                 />
-              </div>
-            </CardContent>
-          </Card>
+              </FormGroup>
+            </FormContent>
+          </FormCard>
 
-          {error && (
-            <div className="mb-4 rounded-md bg-red-50 p-3 text-center text-sm text-red-600">
-              {error}
-            </div>
-          )}
+          {error && <ErrorBox>{error}</ErrorBox>}
 
-          <Button
-            type="submit"
-            fullWidth
-            isLoading={joinGroup.isPending}
-          >
+          <Button type="submit" fullWidth isLoading={joinGroup.isPending}>
             그룹 참여하기
           </Button>
-        </form>
+        </Form>
 
-        <div className="mt-8 text-center">
-          <p className="mb-2 text-sm text-gray-500">새 그룹을 만들고 싶으신가요?</p>
-          <Button
-            variant="link"
-            onClick={() => router.push('/groups/new')}
-          >
+        <Footer>
+          <FooterText>새 그룹을 만들고 싶으신가요?</FooterText>
+          <Button variant="ghost" onClick={() => router.push('/groups/new')}>
             새 그룹 만들기
           </Button>
-        </div>
-      </PageContainer>
+        </Footer>
+      </Content>
     </>
   )
 }
 
-/**
- * 그룹 가입 페이지
- */
 export default function JoinGroupPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-black border-t-transparent" /></div>}>
+    <Suspense
+      fallback={
+        <LoadingWrapper>
+          <Spinner size={32} />
+        </LoadingWrapper>
+      }
+    >
       <JoinGroupContent />
     </Suspense>
   )

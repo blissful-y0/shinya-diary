@@ -1,40 +1,46 @@
-import { cn } from '@/lib/utils'
+/**
+ * 스피너 컴포넌트
+ */
+'use client'
+
+import styled, { keyframes } from 'styled-components'
+import { theme } from '@/styles'
+
+const spin = keyframes`
+  to {
+    transform: rotate(360deg);
+  }
+`
+
+const SpinnerWrapper = styled.div<{ $size: number }>`
+  width: ${(props) => props.$size}px;
+  height: ${(props) => props.$size}px;
+  border: 2px solid ${theme.colors.gray[200]};
+  border-top-color: ${theme.colors.black};
+  border-radius: 50%;
+  animation: ${spin} 0.6s linear infinite;
+`
 
 interface SpinnerProps {
-  size?: 'sm' | 'md' | 'lg'
-  className?: string
+  size?: number
 }
 
-/**
- * 로딩 스피너 컴포넌트
- */
-export function Spinner({ size = 'md', className }: SpinnerProps) {
-  const sizeClasses = {
-    sm: 'h-4 w-4 border',
-    md: 'h-6 w-6 border-2',
-    lg: 'h-8 w-8 border-2',
-  }
-
-  return (
-    <div
-      className={cn(
-        'animate-spin rounded-full border-black border-t-transparent',
-        sizeClasses[size],
-        className
-      )}
-      role="status"
-      aria-label="로딩 중"
-    />
-  )
+export function Spinner({ size = 24 }: SpinnerProps) {
+  return <SpinnerWrapper $size={size} />
 }
 
-/**
- * 전체 화면 로딩 컴포넌트
- */
-export function FullPageSpinner() {
+// 전체 화면 로딩
+const FullScreenWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+`
+
+export function FullScreenSpinner() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <Spinner size="lg" />
-    </div>
+    <FullScreenWrapper>
+      <Spinner size={32} />
+    </FullScreenWrapper>
   )
 }

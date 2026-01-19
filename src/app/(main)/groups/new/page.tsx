@@ -1,14 +1,72 @@
+/**
+ * 그룹 생성 페이지
+ */
 'use client'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Header, PageContainer } from '@/components/common'
+import styled from 'styled-components'
+import { ChevronLeft } from 'lucide-react'
+import { theme } from '@/styles'
+import { Header, HeaderTitle, HeaderLeft, BackButton, Content } from '@/components/layout'
 import { Button, Input, Textarea, Card, CardContent } from '@/components/ui'
 import { useCreateGroup } from '@/hooks/useGroups'
 
-/**
- * 그룹 생성 페이지
- */
+const Form = styled.form``
+
+const FormCard = styled(Card)`
+  margin-bottom: ${theme.spacing[6]};
+`
+
+const FormContent = styled(CardContent)`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing[4]};
+  padding: ${theme.spacing[6]};
+`
+
+const FormGroup = styled.div``
+
+const Label = styled.label`
+  display: block;
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.black};
+  margin-bottom: ${theme.spacing[2]};
+`
+
+const Required = styled.span`
+  color: ${theme.colors.error};
+`
+
+const HelpText = styled.p`
+  font-size: ${theme.typography.fontSize.xs};
+  color: ${theme.colors.gray[500]};
+  margin-top: ${theme.spacing[1]};
+`
+
+const ErrorBox = styled.div`
+  background-color: ${theme.colors.gray[50]};
+  border: 1px solid ${theme.colors.error};
+  border-radius: ${theme.borderRadius.md};
+  padding: ${theme.spacing[3]};
+  margin-bottom: ${theme.spacing[4]};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.error};
+  text-align: center;
+`
+
+const Footer = styled.div`
+  margin-top: ${theme.spacing[8]};
+  text-align: center;
+`
+
+const FooterText = styled.p`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.gray[500]};
+  margin-bottom: ${theme.spacing[2]};
+`
+
 export default function NewGroupPage() {
   const router = useRouter()
   const createGroup = useCreateGroup()
@@ -39,7 +97,6 @@ export default function NewGroupPage() {
         profileName: profileName.trim(),
       })
 
-      // 생성된 그룹으로 이동
       router.push(`/groups/${result.publicId}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : '그룹 생성에 실패했습니다')
@@ -48,79 +105,71 @@ export default function NewGroupPage() {
 
   return (
     <>
-      <Header title="새 그룹" showBack backHref="/groups" />
+      <Header>
+        <HeaderLeft>
+          <BackButton onClick={() => router.push('/groups')}>
+            <ChevronLeft size={24} />
+          </BackButton>
+          <HeaderTitle>새 그룹</HeaderTitle>
+        </HeaderLeft>
+      </Header>
 
-      <PageContainer className="py-6">
-        <form onSubmit={handleSubmit}>
-          <Card className="mb-6">
-            <CardContent className="space-y-4 p-6">
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  그룹 이름 <span className="text-red-500">*</span>
-                </label>
+      <Content $hasBottomNav>
+        <Form onSubmit={handleSubmit}>
+          <FormCard>
+            <FormContent>
+              <FormGroup>
+                <Label>
+                  그룹 이름 <Required>*</Required>
+                </Label>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="예: 친한 친구들"
                   maxLength={100}
                 />
-              </div>
+              </FormGroup>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  그룹 설명
-                </label>
+              <FormGroup>
+                <Label>그룹 설명</Label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="그룹에 대한 간단한 설명을 적어주세요"
                   maxLength={500}
-                  className="min-h-[100px]"
+                  style={{ minHeight: '100px' }}
                 />
-              </div>
+              </FormGroup>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  그룹 닉네임 <span className="text-red-500">*</span>
-                </label>
+              <FormGroup>
+                <Label>
+                  그룹 닉네임 <Required>*</Required>
+                </Label>
                 <Input
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
                   placeholder="이 그룹에서 사용할 닉네임"
                   maxLength={50}
                 />
-                <p className="mt-1 text-xs text-gray-500">
-                  각 그룹마다 다른 닉네임을 사용할 수 있어요
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+                <HelpText>각 그룹마다 다른 닉네임을 사용할 수 있어요</HelpText>
+              </FormGroup>
+            </FormContent>
+          </FormCard>
 
-          {error && (
-            <div className="mb-4 rounded-md bg-red-50 p-3 text-center text-sm text-red-600">
-              {error}
-            </div>
-          )}
+          {error && <ErrorBox>{error}</ErrorBox>}
 
-          <Button
-            type="submit"
-            fullWidth
-            isLoading={createGroup.isPending}
-          >
+          <Button type="submit" fullWidth isLoading={createGroup.isPending}>
             그룹 만들기
           </Button>
-        </form>
+        </Form>
 
-        <div className="mt-8 text-center">
-          <p className="mb-2 text-sm text-gray-500">이미 초대 코드가 있나요?</p>
-          <Button
-            variant="link"
-            onClick={() => router.push('/groups/join')}
-          >
+        <Footer>
+          <FooterText>이미 초대 코드가 있나요?</FooterText>
+          <Button variant="ghost" onClick={() => router.push('/groups/join')}>
             초대 코드로 참여하기
           </Button>
-        </div>
-      </PageContainer>
+        </Footer>
+      </Content>
     </>
   )
 }

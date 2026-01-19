@@ -1,35 +1,60 @@
-'use client'
-
-import { forwardRef, type InputHTMLAttributes } from 'react'
-import { cn } from '@/lib/utils'
-
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  error?: string
-}
-
 /**
  * 인풋 컴포넌트
  */
-const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, error, ...props }, ref) => {
+'use client'
+
+import { forwardRef, type InputHTMLAttributes } from 'react'
+import styled from 'styled-components'
+import { theme } from '@/styles'
+
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  error?: string
+}
+
+const Wrapper = styled.div`
+  width: 100%;
+`
+
+const StyledInput = styled.input<{ $hasError: boolean }>`
+  width: 100%;
+  height: 44px;
+  padding: 0 ${theme.spacing[3]};
+  font-size: ${theme.typography.fontSize.base};
+  color: ${theme.colors.black};
+  background-color: ${theme.colors.white};
+  border: 1px solid ${(props) => (props.$hasError ? theme.colors.error : theme.colors.gray[300])};
+  border-radius: ${theme.borderRadius.md};
+  transition: border-color ${theme.transitions.fast};
+
+  &::placeholder {
+    color: ${theme.colors.gray[400]};
+  }
+
+  &:focus {
+    border-color: ${(props) => (props.$hasError ? theme.colors.error : theme.colors.black)};
+  }
+
+  &:disabled {
+    background-color: ${theme.colors.gray[100]};
+    cursor: not-allowed;
+  }
+`
+
+const ErrorText = styled.p`
+  margin-top: ${theme.spacing[1]};
+  font-size: ${theme.typography.fontSize.xs};
+  color: ${theme.colors.error};
+`
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(
+  ({ error, ...props }, ref) => {
     return (
-      <div className="w-full">
-        <input
-          type={type}
-          className={cn(
-            'flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black disabled:cursor-not-allowed disabled:opacity-50',
-            error && 'border-red-500 focus:border-red-500 focus:ring-red-500',
-            className
-          )}
-          ref={ref}
-          {...props}
-        />
-        {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
-      </div>
+      <Wrapper>
+        <StyledInput ref={ref} $hasError={!!error} {...props} />
+        {error && <ErrorText>{error}</ErrorText>}
+      </Wrapper>
     )
   }
 )
 
 Input.displayName = 'Input'
-
-export { Input }

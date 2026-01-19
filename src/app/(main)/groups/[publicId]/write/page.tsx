@@ -1,25 +1,119 @@
+/**
+ * 일기 작성 페이지
+ */
 'use client'
 
-import { useState, useRef, useCallback } from 'react'
-import { use } from 'react'
+import { useState, useRef, useCallback, use } from 'react'
 import { useRouter } from 'next/navigation'
-import { X, ImagePlus } from 'lucide-react'
-import { Header, PageContainer } from '@/components/common'
+import styled from 'styled-components'
+import { X, ImagePlus, ChevronLeft } from 'lucide-react'
+import { theme } from '@/styles'
+import { Header, HeaderTitle, HeaderLeft, HeaderRight, BackButton, Content } from '@/components/layout'
 import { Button, Textarea, Spinner } from '@/components/ui'
 import { useGroup } from '@/hooks/useGroups'
-import { cn } from '@/lib/utils'
 import { useCreateDiary, useUploadImage } from '@/hooks/useDiaries'
 
 interface PageProps {
   params: Promise<{ publicId: string }>
 }
 
-// 최대 이미지 개수
 const MAX_IMAGES = 5
 
-/**
- * 일기 작성 페이지
- */
+const GroupInfo = styled.div`
+  border-bottom: 1px solid ${theme.colors.gray[100]};
+  padding: ${theme.spacing[3]} 0;
+`
+
+const GroupInfoText = styled.p`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.gray[500]};
+
+  span {
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${theme.colors.black};
+  }
+`
+
+const TextareaWrapper = styled.div`
+  padding: ${theme.spacing[4]} 0;
+`
+
+const CharCount = styled.p`
+  text-align: right;
+  font-size: ${theme.typography.fontSize.xs};
+  color: ${theme.colors.gray[400]};
+  margin-top: ${theme.spacing[2]};
+`
+
+const ImageGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: ${theme.spacing[2]};
+  padding-bottom: ${theme.spacing[4]};
+`
+
+const ImageItem = styled.div`
+  position: relative;
+  aspect-ratio: 1;
+`
+
+const ImagePreview = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: ${theme.borderRadius.lg};
+`
+
+const RemoveImageButton = styled.button`
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: ${theme.colors.black};
+  color: ${theme.colors.white};
+  border-radius: ${theme.borderRadius.full};
+`
+
+const UploadSection = styled.div`
+  border-top: 1px solid ${theme.colors.gray[100]};
+  padding-top: ${theme.spacing[4]};
+`
+
+const UploadLabel = styled.label<{ $disabled: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: ${theme.spacing[2]};
+  padding: ${theme.spacing[2]} ${theme.spacing[3]};
+  border: 1px solid ${theme.colors.gray[300]};
+  border-radius: ${theme.borderRadius.md};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  cursor: pointer;
+  transition: background-color ${theme.transitions.fast};
+  opacity: ${(props) => (props.$disabled ? 0.5 : 1)};
+  pointer-events: ${(props) => (props.$disabled ? 'none' : 'auto')};
+
+  &:hover {
+    background-color: ${theme.colors.gray[50]};
+  }
+`
+
+const HiddenInput = styled.input`
+  display: none;
+`
+
+const LoadingWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing[10]} 0;
+`
+
 export default function WriteDiaryPage({ params }: PageProps) {
   const { publicId } = use(params)
   const router = useRouter()
@@ -33,13 +127,11 @@ export default function WriteDiaryPage({ params }: PageProps) {
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // 이미지 선택 핸들러
   const handleImageSelect = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files
       if (!files || files.length === 0) return
 
-      // 최대 개수 체크
       const remainingSlots = MAX_IMAGES - images.length
       if (remainingSlots <= 0) {
         alert(`이미지는 최대 ${MAX_IMAGES}장까지 첨부할 수 있어요`)
@@ -51,13 +143,11 @@ export default function WriteDiaryPage({ params }: PageProps) {
       setIsUploading(true)
       try {
         for (const file of filesToUpload) {
-          // 파일 크기 체크 (5MB)
           if (file.size > 5 * 1024 * 1024) {
             alert('이미지 파일은 5MB 이하만 업로드할 수 있어요')
             continue
           }
 
-          // 파일 타입 체크
           if (!file.type.startsWith('image/')) {
             alert('이미지 파일만 업로드할 수 있어요')
             continue
@@ -70,7 +160,6 @@ export default function WriteDiaryPage({ params }: PageProps) {
         alert(error instanceof Error ? error.message : '이미지 업로드에 실패했어요')
       } finally {
         setIsUploading(false)
-        // input 초기화
         if (fileInputRef.current) {
           fileInputRef.current.value = ''
         }
@@ -79,12 +168,10 @@ export default function WriteDiaryPage({ params }: PageProps) {
     [images.length, uploadImage]
   )
 
-  // 이미지 삭제 핸들러
   const handleRemoveImage = useCallback((imageId: string) => {
     setImages((prev) => prev.filter((img) => img.id !== imageId))
   }, [])
 
-  // 일기 작성 핸들러
   const handleSubmit = async () => {
     if (!group) return
 
@@ -112,18 +199,23 @@ export default function WriteDiaryPage({ params }: PageProps) {
     }
   }
 
-  // 작성 가능 여부
   const canSubmit = content.trim().length >= 10 && !createDiary.isPending
 
   if (groupLoading) {
     return (
       <>
-        <Header showBack onBack={() => router.back()} />
-        <PageContainer>
-          <div className="flex items-center justify-center py-16">
-            <Spinner size="lg" />
-          </div>
-        </PageContainer>
+        <Header>
+          <HeaderLeft>
+            <BackButton onClick={() => router.back()}>
+              <ChevronLeft size={24} />
+            </BackButton>
+          </HeaderLeft>
+        </Header>
+        <Content>
+          <LoadingWrapper>
+            <Spinner size={32} />
+          </LoadingWrapper>
+        </Content>
       </>
     )
   }
@@ -135,99 +227,75 @@ export default function WriteDiaryPage({ params }: PageProps) {
 
   return (
     <>
-      <Header
-        title="일기 쓰기"
-        showBack
-        onBack={() => router.back()}
-        rightAction={
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleSubmit}
-            disabled={!canSubmit}
-            className="font-semibold text-black disabled:text-gray-300"
-          >
+      <Header>
+        <HeaderLeft>
+          <BackButton onClick={() => router.back()}>
+            <ChevronLeft size={24} />
+          </BackButton>
+          <HeaderTitle>일기 쓰기</HeaderTitle>
+        </HeaderLeft>
+        <HeaderRight>
+          <Button variant="ghost" size="sm" onClick={handleSubmit} disabled={!canSubmit}>
             {createDiary.isPending ? '저장 중...' : '완료'}
           </Button>
-        }
-      />
+        </HeaderRight>
+      </Header>
 
-      <PageContainer className="pb-20">
-        {/* 그룹 정보 */}
-        <div className="border-b border-gray-100 py-3">
-          <p className="text-sm text-gray-500">
-            <span className="font-medium text-black">{group.name}</span>에 일기를 작성합니다
-          </p>
-        </div>
+      <Content $hasBottomNav>
+        <GroupInfo>
+          <GroupInfoText>
+            <span>{group.name}</span>에 일기를 작성합니다
+          </GroupInfoText>
+        </GroupInfo>
 
-        {/* 텍스트 입력 */}
-        <div className="py-4">
+        <TextareaWrapper>
           <Textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="오늘 하루는 어땠나요?"
-            className="min-h-[200px] border-none p-0 focus:ring-0"
             maxLength={2000}
+            style={{ minHeight: '200px', border: 'none', padding: 0 }}
           />
-          <p className="mt-2 text-right text-xs text-gray-400">
-            {content.length} / 2000
-          </p>
-        </div>
+          <CharCount>{content.length} / 2000</CharCount>
+        </TextareaWrapper>
 
-        {/* 이미지 미리보기 */}
         {images.length > 0 && (
-          <div className="grid grid-cols-3 gap-2 pb-4">
+          <ImageGrid>
             {images.map((image) => (
-              <div key={image.id} className="relative aspect-square">
-                <img
-                  src={image.url}
-                  alt="업로드된 이미지"
-                  className="h-full w-full rounded-lg object-cover"
-                />
-                <button
-                  onClick={() => handleRemoveImage(image.id)}
-                  className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black text-white"
-                  aria-label="이미지 삭제"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+              <ImageItem key={image.id}>
+                <ImagePreview src={image.url} alt="업로드된 이미지" />
+                <RemoveImageButton onClick={() => handleRemoveImage(image.id)} aria-label="이미지 삭제">
+                  <X size={14} />
+                </RemoveImageButton>
+              </ImageItem>
             ))}
-          </div>
+          </ImageGrid>
         )}
 
-        {/* 이미지 업로드 버튼 */}
-        <div className="border-t border-gray-100 pt-4">
-          <input
+        <UploadSection>
+          <HiddenInput
             ref={fileInputRef}
             type="file"
             accept="image/*"
             multiple
             onChange={handleImageSelect}
-            className="hidden"
             id="image-upload"
           />
-          <label
-            htmlFor="image-upload"
-            className={cn(
-              'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50 transition-colors',
-              (isUploading || images.length >= MAX_IMAGES) && 'pointer-events-none opacity-50'
-            )}
-          >
+          <UploadLabel htmlFor="image-upload" $disabled={isUploading || images.length >= MAX_IMAGES}>
             {isUploading ? (
               <>
-                <Spinner size="sm" />
+                <Spinner size={16} />
                 업로드 중...
               </>
             ) : (
               <>
-                <ImagePlus className="h-4 w-4" />
+                <ImagePlus size={16} />
                 이미지 추가 ({images.length}/{MAX_IMAGES})
               </>
             )}
-          </label>
-        </div>
-      </PageContainer>
+          </UploadLabel>
+        </UploadSection>
+      </Content>
     </>
   )
 }

@@ -1,66 +1,78 @@
+/**
+ * 아바타 컴포넌트
+ */
 'use client'
 
-import { forwardRef, type ImgHTMLAttributes } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from '@/lib/utils'
+import styled, { css } from 'styled-components'
+import { theme } from '@/styles'
 
-/**
- * 아바타 스타일 variants
- */
-const avatarVariants = cva(
-  'relative inline-flex shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100',
-  {
-    variants: {
-      size: {
-        xs: 'h-6 w-6',
-        sm: 'h-8 w-8',
-        md: 'h-10 w-10',
-        lg: 'h-12 w-12',
-        xl: 'h-16 w-16',
-      },
-    },
-    defaultVariants: {
-      size: 'md',
-    },
-  }
-)
+type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
-export interface AvatarProps
-  extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'size'>,
-    VariantProps<typeof avatarVariants> {
+interface AvatarProps {
+  src?: string | null
+  alt?: string
+  size?: AvatarSize
   fallback?: string
 }
 
-/**
- * 아바타 컴포넌트
- * 프로필 이미지 표시용
- */
-const Avatar = forwardRef<HTMLImageElement, AvatarProps>(
-  ({ className, size, src, alt, fallback, ...props }, ref) => {
-    // 이미지가 없을 경우 이니셜 표시
-    if (!src) {
-      const initial = fallback?.[0]?.toUpperCase() || '?'
-      return (
-        <div className={cn(avatarVariants({ size, className }))}>
-          <span className="flex h-full w-full items-center justify-center text-xs font-medium text-gray-600">
-            {initial}
-          </span>
-        </div>
-      )
+const sizeMap: Record<AvatarSize, string> = {
+  xs: '24px',
+  sm: '32px',
+  md: '40px',
+  lg: '48px',
+  xl: '64px',
+}
+
+const AvatarWrapper = styled.div<{ $size: AvatarSize }>`
+  ${(props) => css`
+    width: ${sizeMap[props.$size]};
+    height: ${sizeMap[props.$size]};
+  `}
+  border-radius: ${theme.borderRadius.full};
+  overflow: hidden;
+  background-color: ${theme.colors.gray[200]};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+`
+
+const AvatarImage = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+`
+
+const AvatarFallback = styled.span<{ $size: AvatarSize }>`
+  font-size: ${(props) => {
+    switch (props.$size) {
+      case 'xs':
+        return '10px'
+      case 'sm':
+        return '12px'
+      case 'md':
+        return '14px'
+      case 'lg':
+        return '16px'
+      case 'xl':
+        return '20px'
     }
+  }};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.gray[600]};
+  text-transform: uppercase;
+`
 
-    return (
-      <img
-        ref={ref}
-        src={src}
-        alt={alt || '프로필 이미지'}
-        className={cn(avatarVariants({ size, className }), 'object-cover')}
-        {...props}
-      />
-    )
-  }
-)
+export function Avatar({ src, alt, size = 'md', fallback }: AvatarProps) {
+  const initial = fallback?.[0] || '?'
 
-Avatar.displayName = 'Avatar'
-
-export { Avatar, avatarVariants }
+  return (
+    <AvatarWrapper $size={size}>
+      {src ? (
+        <AvatarImage src={src} alt={alt || '프로필'} />
+      ) : (
+        <AvatarFallback $size={size}>{initial}</AvatarFallback>
+      )}
+    </AvatarWrapper>
+  )
+}

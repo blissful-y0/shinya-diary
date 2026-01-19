@@ -2,14 +2,17 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
+import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from '@/contexts/AuthContext'
-import { ToastProvider } from '@/components/ui'
+import { StyledComponentsRegistry } from '@/lib/styled-components/registry'
+import { GlobalStyle } from '@/styles'
 
 /**
  * 앱 전역 Provider 래퍼
+ * - styled-components SSR
  * - React Query
  * - Auth Context
- * - Toast
+ * - Toast (react-hot-toast)
  */
 export function Providers({ children }: { children: ReactNode }) {
   // QueryClient를 useState로 생성하여 SSR 시 클라이언트 간 공유 방지
@@ -32,10 +35,38 @@ export function Providers({ children }: { children: ReactNode }) {
   )
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <StyledComponentsRegistry>
+      <GlobalStyle />
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          {children}
+          <Toaster
+            position="bottom-center"
+            toastOptions={{
+              duration: 3000,
+              style: {
+                background: '#171717',
+                color: '#FFFFFF',
+                fontSize: '14px',
+                borderRadius: '8px',
+                padding: '12px 16px',
+              },
+              success: {
+                iconTheme: {
+                  primary: '#FFFFFF',
+                  secondary: '#171717',
+                },
+              },
+              error: {
+                iconTheme: {
+                  primary: '#DC2626',
+                  secondary: '#FFFFFF',
+                },
+              },
+            }}
+          />
+        </AuthProvider>
+      </QueryClientProvider>
+    </StyledComponentsRegistry>
   )
 }

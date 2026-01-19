@@ -1,144 +1,108 @@
+/**
+ * 모달 컴포넌트 (Radix UI 기반)
+ */
 'use client'
 
-import { useEffect, useCallback, type ReactNode } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
+import styled from 'styled-components'
 import { X } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { theme } from '@/styles'
+
+const Overlay = styled(Dialog.Overlay)`
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: ${theme.zIndex.modal};
+`
+
+const Content = styled(Dialog.Content)`
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 32px);
+  max-width: 400px;
+  max-height: 85vh;
+  background-color: ${theme.colors.white};
+  border-radius: ${theme.borderRadius.lg};
+  padding: ${theme.spacing[6]};
+  z-index: ${theme.zIndex.modal};
+  overflow-y: auto;
+
+  &:focus {
+    outline: none;
+  }
+`
+
+const CloseButton = styled.button`
+  position: absolute;
+  top: ${theme.spacing[4]};
+  right: ${theme.spacing[4]};
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: ${theme.borderRadius.full};
+  color: ${theme.colors.gray[500]};
+  transition: all ${theme.transitions.fast};
+
+  &:hover {
+    background-color: ${theme.colors.gray[100]};
+    color: ${theme.colors.black};
+  }
+`
+
+const Title = styled(Dialog.Title)`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.black};
+  margin-bottom: ${theme.spacing[4]};
+`
+
+const Description = styled(Dialog.Description)`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.gray[500]};
+  margin-bottom: ${theme.spacing[4]};
+`
 
 interface ModalProps {
-  isOpen: boolean
-  onClose: () => void
-  children: ReactNode
+  open: boolean
+  onOpenChange: (open: boolean) => void
   title?: string
-  className?: string
-  showCloseButton?: boolean
+  description?: string
+  children: React.ReactNode
+  showClose?: boolean
 }
 
-/**
- * 모달 컴포넌트
- * 오버레이 + 중앙 정렬 다이얼로그
- */
 export function Modal({
-  isOpen,
-  onClose,
-  children,
+  open,
+  onOpenChange,
   title,
-  className,
-  showCloseButton = true,
+  description,
+  children,
+  showClose = true,
 }: ModalProps) {
-  // ESC 키로 닫기
-  const handleEscape = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-      }
-    },
-    [onClose]
-  )
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape)
-      document.body.style.overflow = 'hidden'
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape)
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen, handleEscape])
-
-  if (!isOpen) return null
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* 오버레이 */}
-      <div
-        className="absolute inset-0 bg-black/50 animate-fade-in"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* 모달 콘텐츠 */}
-      <div
-        className={cn(
-          'relative z-10 w-full max-w-md rounded-lg bg-white shadow-xl animate-slide-up',
-          className
-        )}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={title ? 'modal-title' : undefined}
-      >
-        {/* 헤더 */}
-        {(title || showCloseButton) && (
-          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-            {title && (
-              <h2 id="modal-title" className="text-base font-semibold">
-                {title}
-              </h2>
-            )}
-            {showCloseButton && (
-              <button
-                onClick={onClose}
-                className="ml-auto rounded-full p-1 hover:bg-gray-100"
-                aria-label="닫기"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* 바디 */}
-        <div className="p-4">{children}</div>
-      </div>
-    </div>
-  )
-}
-
-/**
- * 확인/취소 모달
- */
-interface ConfirmModalProps extends Omit<ModalProps, 'children'> {
-  message: string
-  confirmText?: string
-  cancelText?: string
-  onConfirm: () => void
-  isDestructive?: boolean
-}
-
-export function ConfirmModal({
-  message,
-  confirmText = '확인',
-  cancelText = '취소',
-  onConfirm,
-  isDestructive = false,
-  ...props
-}: ConfirmModalProps) {
-  const handleConfirm = () => {
-    onConfirm()
-    props.onClose()
-  }
-
-  return (
-    <Modal {...props} showCloseButton={false}>
-      <p className="mb-6 text-center text-sm text-gray-700">{message}</p>
-      <div className="flex gap-2">
-        <button
-          onClick={props.onClose}
-          className="flex-1 rounded-md border border-gray-300 py-2 text-sm font-medium hover:bg-gray-50"
-        >
-          {cancelText}
-        </button>
-        <button
-          onClick={handleConfirm}
-          className={cn(
-            'flex-1 rounded-md py-2 text-sm font-medium text-white',
-            isDestructive ? 'bg-red-600 hover:bg-red-700' : 'bg-black hover:bg-gray-800'
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Overlay />
+        <Content>
+          {showClose && (
+            <Dialog.Close asChild>
+              <CloseButton>
+                <X size={20} />
+              </CloseButton>
+            </Dialog.Close>
           )}
-        >
-          {confirmText}
-        </button>
-      </div>
-    </Modal>
+          {title && <Title>{title}</Title>}
+          {description && <Description>{description}</Description>}
+          {children}
+        </Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
+
+export const ModalTrigger = Dialog.Trigger
+export const ModalClose = Dialog.Close
