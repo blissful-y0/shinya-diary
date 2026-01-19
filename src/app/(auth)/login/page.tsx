@@ -1,19 +1,19 @@
 'use client'
 
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { GoogleLoginButton } from '@/components/auth'
 import { useAuthContext } from '@/contexts/AuthContext'
 
 /**
- * 로그인 페이지
- * 블랙&화이트 미니멀 디자인의 일기장 느낌
+ * 로그인 페이지 내부 컴포넌트
+ * useSearchParams 사용을 위해 Suspense로 감싸야 함
  */
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { isAuthenticated, isLoading } = useAuthContext()
-  
+
   const error = searchParams.get('error')
   const redirect = searchParams.get('redirect') ?? '/groups'
 
@@ -37,9 +37,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         {/* 로고 및 타이틀 */}
         <div className="mb-12 text-center">
-          <h1 className="mb-2 text-3xl font-light tracking-tight">
-            교환일기
-          </h1>
+          <h1 className="mb-2 text-3xl font-light tracking-tight">교환일기</h1>
           <p className="text-sm text-gray-500">
             소중한 사람들과 하루를 나누세요
           </p>
@@ -69,11 +67,28 @@ export default function LoginPage() {
 
         {/* 하단 정보 */}
         <p className="mt-8 text-center text-xs text-gray-400">
-          로그인하면{' '}
-          <span className="underline">이용약관</span>과{' '}
+          로그인하면 <span className="underline">이용약관</span>과{' '}
           <span className="underline">개인정보처리방침</span>에 동의하게 됩니다
         </p>
       </div>
     </main>
+  )
+}
+
+/**
+ * 로그인 페이지
+ * 블랙&화이트 미니멀 디자인의 일기장 느낌
+ */
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-black border-t-transparent" />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   )
 }
