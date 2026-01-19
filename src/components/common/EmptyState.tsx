@@ -1,42 +1,44 @@
-import { type ReactNode } from 'react'
-import { cn } from '@/lib/utils'
-
-interface EmptyStateProps {
-  icon?: ReactNode
-  title: string
-  description?: string
-  action?: ReactNode
-  className?: string
-}
-
 /**
  * 빈 상태 컴포넌트
- * 데이터가 없을 때 표시
  */
-export function EmptyState({
-  icon,
-  title,
-  description,
-  action,
-  className,
-}: EmptyStateProps) {
+'use client'
+
+import styled from 'styled-components'
+import { theme } from '@/styles'
+
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing[10]} ${theme.spacing[4]};
+  text-align: center;
+`
+
+const Title = styled.h3`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.black};
+  margin-bottom: ${theme.spacing[2]};
+`
+
+const Description = styled.p`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.gray[500]};
+`
+
+interface EmptyStateProps {
+  title: string
+  description?: string
+  children?: React.ReactNode
+}
+
+export function EmptyState({ title, description, children }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        'flex flex-col items-center justify-center py-16 text-center',
-        className
-      )}
-    >
-      {icon && (
-        <div className="mb-4 text-gray-300">
-          {icon}
-        </div>
-      )}
-      <h3 className="mb-1 text-lg font-medium text-gray-900">{title}</h3>
-      {description && (
-        <p className="mb-6 max-w-sm text-sm text-gray-500">{description}</p>
-      )}
-      {action}
-    </div>
+    <Wrapper>
+      <Title>{title}</Title>
+      {description && <Description>{description}</Description>}
+      {children}
+    </Wrapper>
   )
 }
