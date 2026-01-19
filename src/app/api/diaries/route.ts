@@ -263,7 +263,7 @@ export async function POST(request: Request) {
       .select('*')
       .eq('user_id', profile.id)
       .eq('group_id', groupId)
-      .single()
+      .maybeSingle()
 
     if (streak) {
       const lastEntryDate = streak.last_entry_date
@@ -275,6 +275,9 @@ export async function POST(request: Request) {
       if (lastEntryDate === yesterdayStr) {
         // 어제 작성했으면 연속 +1
         newStreak = (streak.current_streak || 0) + 1
+      } else if (lastEntryDate === today) {
+        // 오늘 이미 카운트됨 (재작성의 경우)
+        newStreak = streak.current_streak || 1
       }
 
       await supabase
@@ -285,6 +288,17 @@ export async function POST(request: Request) {
           last_entry_date: today,
         })
         .eq('id', streak.id)
+    } else {
+      // 스트릭 레코드가 없으면 새로 생성
+      await supabase
+        .from('streaks')
+        .insert({
+          user_id: profile.id,
+          group_id: groupId,
+          current_streak: 1,
+          longest_streak: 1,
+          last_entry_date: today,
+        })
     }
 
     return NextResponse.json({

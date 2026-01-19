@@ -28,6 +28,7 @@ interface GroupDetail extends Group {
     profileName: string
     profileImageUrl: string | null
     joinedAt: string
+    currentStreak?: number
   }[]
 }
 
