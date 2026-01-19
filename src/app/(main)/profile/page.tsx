@@ -2,8 +2,11 @@
 
 import { Settings, LogOut } from 'lucide-react'
 import { Header, PageContainer } from '@/components/common'
-import { Avatar, Button, Card, CardContent } from '@/components/ui'
+import { Avatar, Button, Card, CardContent, Spinner } from '@/components/ui'
+import { StreakSummary, StreakCard } from '@/components/streak'
 import { useAuthContext } from '@/contexts/AuthContext'
+import { useStreaks } from '@/hooks/useStreaks'
+import { useMyGroups } from '@/hooks/useGroups'
 
 /**
  * 프로필 페이지
@@ -11,6 +14,8 @@ import { useAuthContext } from '@/contexts/AuthContext'
  */
 export default function ProfilePage() {
   const { user, signOut } = useAuthContext()
+  const { data: streaksData, isLoading: streaksLoading } = useStreaks()
+  const { data: groups, isLoading: groupsLoading } = useMyGroups()
 
   const handleLogout = async () => {
     try {
@@ -19,6 +24,8 @@ export default function ProfilePage() {
       console.error('로그아웃 실패:', error)
     }
   }
+
+  const isLoading = streaksLoading || groupsLoading
 
   return (
     <>
@@ -46,25 +53,51 @@ export default function ProfilePage() {
         </Card>
 
         {/* 스트릭 요약 */}
-        <Card className="mb-6">
-          <CardContent className="p-6">
-            <h3 className="mb-4 font-semibold">나의 기록</h3>
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <div>
-                <div className="text-2xl font-bold">0</div>
-                <div className="text-xs text-gray-500">참여 그룹</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold">0</div>
-                <div className="text-xs text-gray-500">작성한 일기</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold">0</div>
-                <div className="text-xs text-gray-500">최장 연속</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <Spinner size="md" />
+          </div>
+        ) : (
+          <>
+            <h3 className="mb-3 font-semibold">나의 기록</h3>
+            <StreakSummary
+              totalCurrentStreak={streaksData?.stats.totalCurrentStreak ?? 0}
+              totalLongestStreak={streaksData?.stats.totalLongestStreak ?? 0}
+              activeGroups={streaksData?.stats.activeGroups ?? 0}
+              className="mb-6"
+            />
+
+            {/* 그룹별 스트릭 */}
+            {streaksData && streaksData.data.length > 0 && (
+              <>
+                <h3 className="mb-3 font-semibold">그룹별 기록</h3>
+                <div className="space-y-3 mb-6">
+                  {streaksData.data.map((streak) => (
+                    <StreakCard
+                      key={streak.id}
+                      currentStreak={streak.currentStreak}
+                      longestStreak={streak.longestStreak}
+                      lastEntryDate={streak.lastEntryDate}
+                      groupName={streak.group?.name}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* 참여 그룹이 없는 경우 */}
+            {(!groups || groups.length === 0) && (
+              <Card className="mb-6">
+                <CardContent className="p-6 text-center">
+                  <p className="text-gray-500">
+                    아직 참여한 그룹이 없어요.<br />
+                    그룹에 참여하고 일기를 작성해보세요!
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </>
+        )}
 
         {/* 로그아웃 버튼 */}
         <Button

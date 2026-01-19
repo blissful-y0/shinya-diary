@@ -85,10 +85,22 @@ export async function GET(_request: Request, { params }: RouteParams) {
     // 모든 멤버 조회
     const { data: members } = await supabase
       .from('group_members')
-      .select('id, role, profile_name, profile_image_url, joined_at')
+      .select('id, role, profile_name, profile_image_url, joined_at, user_id')
       .eq('group_id', group.id)
       .is('deleted_at', null)
       .order('joined_at', { ascending: true })
+
+    // 멤버별 streak 조회
+    const { data: streaks } = await supabase
+      .from('streaks')
+      .select('user_id, current_streak')
+      .eq('group_id', group.id)
+
+    // streak을 user_id로 매핑
+    const streakMap = new Map<string, number>()
+    streaks?.forEach((s: { user_id: string; current_streak: number }) => {
+      streakMap.set(s.user_id, s.current_streak)
+    })
 
     return NextResponse.json({
       data: {
@@ -111,6 +123,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
           profileName: m.profile_name,
           profileImageUrl: m.profile_image_url,
           joinedAt: m.joined_at,
+          currentStreak: streakMap.get(m.user_id as string) ?? 0,
         })),
       },
     })

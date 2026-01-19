@@ -14,6 +14,7 @@ import {
 import { Header, PageContainer, EmptyState } from '@/components/common'
 import { Button, Avatar, Spinner, Modal } from '@/components/ui'
 import { DiaryCard, DiaryDetailModal } from '@/components/diary'
+import { StreakBadge } from '@/components/streak'
 import { useGroup } from '@/hooks/useGroups'
 import { useDiaries, useDeleteDiary } from '@/hooks/useDiaries'
 import { formatCode } from '@/lib/utils'
@@ -220,7 +221,10 @@ export default function GroupDetailPage({ params }: PageProps) {
                 fallback={member.profileName}
               />
               <div className="flex-1">
-                <p className="font-medium">{member.profileName}</p>
+                <div className="flex items-center gap-2">
+                  <p className="font-medium">{member.profileName}</p>
+                  <StreakBadge streak={member.currentStreak ?? 0} />
+                </div>
                 <p className="text-xs text-gray-500">
                   {member.role === 'owner' ? '그룹장' : '멤버'}
                 </p>
