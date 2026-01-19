@@ -1,2 +1,8 @@
 export { Button, buttonVariants, type ButtonProps } from './Button'
 export { Input, type InputProps } from './Input'
+export { Textarea, type TextareaProps } from './Textarea'
+export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './Card'
+export { Avatar, avatarVariants, type AvatarProps } from './Avatar'
+export { Modal, ConfirmModal } from './Modal'
+export { Spinner, FullPageSpinner } from './Spinner'
+export { ToastProvider, useToast } from './Toast'

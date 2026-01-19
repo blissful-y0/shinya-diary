@@ -3,11 +3,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { AuthProvider } from '@/contexts/AuthContext'
+import { ToastProvider } from '@/components/ui'
 
 /**
  * 앱 전역 Provider 래퍼
  * - React Query
  * - Auth Context
+ * - Toast
  */
 export function Providers({ children }: { children: ReactNode }) {
   // QueryClient를 useState로 생성하여 SSR 시 클라이언트 간 공유 방지
@@ -31,7 +33,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <ToastProvider>{children}</ToastProvider>
+      </AuthProvider>
     </QueryClientProvider>
   )
 }
